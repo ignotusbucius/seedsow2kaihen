@@ -3,7 +3,7 @@
 A guide from Seedsow Lullaby to kaiHEN and hbmenu on a Switch 2, using the projects the community
 has already built. This repo only links to them. It has no code, saves, kaiHEN builds or game files.
 
-**Last checked: 2026-11-20.** These projects change almost daily. If a project's own README says
+**Last checked: 2026-11-25.** These projects change almost daily. If a project's own README says
 something different from this page, trust the project. Exact versions are at the
 [bottom](#versions-this-was-checked-against).
 
@@ -81,10 +81,11 @@ fetches the launcher from your PC over the network.
 |---|---|---|
 | **By hand** from the typing sheet | A controller, or a wired USB keyboard (much faster) | Rows of 32 characters at most; check the byte count at the end. The only method with earlier hardware reports. |
 | **Raspberry Pi** as a Bluetooth controller | A Linux Pi | Driven from the PC companion app. |
-| **Pico** + [switch-pico](https://github.com/jyapayne/switch-pico) | RP2040 Pico, USB-to-UART adapter | Takes tens of minutes. |
+| **Pico 2 W, standalone** | A Pico 2 W and a USB data cable | No adapter or wiring. The uploader is stored on the board and sent from it. |
+| **Pico** + [switch-pico](https://github.com/jyapayne/switch-pico) | RP2040 Pico or Pico 2 W, USB-to-UART adapter | Driven from the PC. Takes tens of minutes. |
 | **Modded Switch 1** with [Plume USB](https://github.com/MichelSama/plume-usb) | A modded Switch 1 and a cable | Uses [RealRobertBrownieJr's text chunks](https://github.com/RealRobertBrownieJr/seedsow-artemis-plume-installer). |
 
-The installer's README says its new guides, Pi service and Pico sender still need a full hardware test.
+The installer's README says its new guides, Pi service and both Pico 2 W builds still need a full hardware test. It also has a readable multiline version of the uploader next to the typing sheet.
 
 **Easy to miss:**
 - The PC needs Python 3.10 or newer.
@@ -111,6 +112,9 @@ network (see [Network](#network) for the fake DNS), using the console's IP.
 - It never changes the launcher's original files. To recover, hold **Minus** before pressing **Y**: the
   original HTTP server starts.
 - The HTTP server runs any code it's sent, with no password. Only use it on a network you trust.
+- Open report ([kit #13](https://github.com/Malev0/seedsow-fs-kaihen/issues/13), 2026-11-22): after the
+  console-only upload, **Y** shows a black screen instead of the HTTP server. Holding **Minus** before
+  **Y** still starts the original server.
 
 <details>
 <summary>Other tools</summary>
@@ -129,8 +133,15 @@ microSD card works, Express not needed. Use FAT32, or exFAT if your console has 
 
 | With | Do this |
 |---|---|
-| The kit | Put the SD card in the PC and press **Prepare SD**. It downloads the release if needed. |
-| rushinz's chain | Unzip the release to the SD card's root or a `kaihen` folder. The chain moves the files into place on its first run. |
+| The kit | Put the SD card in the PC and press **Prepare SD**. It downloads the latest release if needed and puts every file where the chain wants it. |
+| By hand | From the release zip, copy the contents of its `sdcard/` folder to the SD card's root. Then copy the zip's `ro/main` and `bootstrap.bin` to `/kaihen/bin/ro/main` and `/kaihen/bin/bootstrap.bin`. |
+
+> [!NOTE]
+> **kaiHEN 20261123 changed the zip.** It now has an `sdcard/` folder that mirrors the card, and
+> `ro/main` and `bootstrap.bin` sit outside it because the PC tools read them directly. The
+> console-only chain still needs those two on the card, so unzipping the release onto the card is no
+> longer enough. The new `kaihen/lib/` folder holds shared libraries that newer, dynamically linked
+> homebrew needs.
 
 The chain won't start without these four files:
 
@@ -141,8 +152,12 @@ The chain won't start without these four files:
 /kaihen/bin/game/main
 ```
 
-The kit's PC mode doesn't add `bootstrap.bin` and `ro/main`. If you only ever used PC mode, the chain
-says "required SD files missing" until you do this step.
+Plus `/kaihen/lib/` for dynamically linked homebrew. The kit's PC mode doesn't add `bootstrap.bin` and
+`ro/main`. If you only ever used PC mode, the chain says "required SD files missing" until you do
+this step.
+
+The kit now keeps the card up to date by itself: the GUI checks for the latest kaiHEN on startup,
+and running the exploit updates the card's files when the release changed.
 
 ## 5. Start kaiHEN after every boot
 
@@ -169,7 +184,8 @@ that. Build its HEN as described there and put `hen/main` at `/kaihen/bin/hen/ma
 
 - **First R launch** of a Switch 1 game: it starts normally while kaiHEN builds a package from it on the SD card (about 15 s).
 - **After that:** holding R on that game or any other Switch 1 game opens hbmenu, even after a reboot.
-- **Keep a copy** of `hen/main`. A new kaiHEN release, or the kit's Update kaiHEN or Prepare SD, overwrites it.
+- **Keep a copy** of `hen/main`. A new kaiHEN release, the kit's Update kaiHEN or Prepare SD, and now also the kit's automatic card update overwrite it.
+- **Built on kaiHEN 20261117.** It hasn't been tested with 20261123's loader and libraries yet.
 - **Limits:** homebrew gets that Switch 1 game's permissions, and probably Switch 1 memory and speed. Not measured yet. For emulators, use a Switch 2 game if you have one.
 - **Status:** offered to kaiHEN as pull requests #18 and #19, not merged yet.
 
@@ -225,11 +241,12 @@ See [FAQ.md](FAQ.md).
 | Project | Release | Latest commit |
 |---|---|---|
 | [alula/switch-artemis-launcher](https://github.com/alula/switch-artemis-launcher) | v2 (2026-11-05) | `ae02495` (2026-11-08) |
-| [DialingSpoon527/seedsow-lua-editor](https://github.com/DialingSpoon527/seedsow-lua-editor) | v0.1.3 (2026-10-28) | `artemis-installer` `72e9cdc` (2026-11-20), `main` `88f443f` (2026-11-01) |
-| [rushinz/seedsow-semi-untethered](https://gitlab.com/rushinz/seedsow-semi-untethered) | v1.0.0 (2026-11-20) | `6201c358` (2026-11-20) |
-| [Malev0/seedsow-fs-kaihen](https://github.com/Malev0/seedsow-fs-kaihen) | none | `ff14e26` (2026-11-20) |
-| [ouncebrew/kaihen](https://github.com/ouncebrew/kaihen) | 20261117.1 (2026-11-17) | `9aa3716` (2026-11-17) |
-| [ignotusbucius/kaihen-switch1-titles](https://github.com/ignotusbucius/kaihen-switch1-titles) | none | `76bcebd` (2026-11-20); kaiHEN #18 and #19 open |
+| [DialingSpoon527/seedsow-lua-editor](https://github.com/DialingSpoon527/seedsow-lua-editor) | v0.1.3 (2026-10-28) | `artemis-installer` `4389370` (2026-11-20), `main` `88f443f` (2026-11-01) |
+| [rushinz/seedsow-semi-untethered](https://gitlab.com/rushinz/seedsow-semi-untethered) | v1.0.0 (2026-11-20) | `e5c14e5d` (2026-11-21) |
+| [Malev0/seedsow-fs-kaihen](https://github.com/Malev0/seedsow-fs-kaihen) | none | `6afaed3` (2026-11-24) |
+| [ouncebrew/kaihen](https://github.com/ouncebrew/kaihen) | 20261123 (2026-11-24) | `3b23b5d` (2026-11-24) |
+| [cpypwn/mac2jb](https://github.com/cpypwn/mac2jb) | v0.9.1 (2026-11-21) | `c07d90d` (2026-11-21) |
+| [ignotusbucius/kaihen-switch1-titles](https://github.com/ignotusbucius/kaihen-switch1-titles) | none | `76bcebd` (2026-11-20), built on kaiHEN 20261117; kaiHEN #18 and #19 open |
 
 ## Legal
 
